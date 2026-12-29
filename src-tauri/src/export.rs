@@ -32,6 +32,8 @@ pub struct ExportedFile {
 
 #[derive(Debug, Error)]
 pub enum ExportError {
+    #[error("invalid crop rectangles")]
+    InvalidBoxes,
     #[error("could not probe source image: {source}")]
     Probe {
         #[source]
@@ -75,6 +77,21 @@ pub enum ExportError {
 }
 
 pub fn export_crops(request: &ExportRequest) -> Result<Vec<ExportedFile>, ExportError> {
+    export_with_boxes(request, None)
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CropBox {
+    pub left: u32,
+    pub top: u32,
+    pub right: u32,
+    pub bottom: u32,
+}
+
+pub fn export_with_boxes(
+    request: &ExportRequest,
+    boxes: Option<&[CropBox]>,
+) -> Result<Vec<ExportedFile>, ExportError> {
     let source_info =
         probe_image(&request.source_path).map_err(|source| ExportError::Probe { source })?;
     let orientation = if source_info.format == "jpeg" {
@@ -87,8 +104,24 @@ pub fn export_crops(request: &ExportRequest) -> Result<Vec<ExportedFile>, Export
     let source =
         image::open(&request.source_path).map_err(|source| ExportError::Decode { source })?;
     let source = apply_orientation(source, orientation);
-    let regions = build_regions(source.width(), source.height(), &request.lines)
-        .map_err(|source| ExportError::Geometry { source })?;
+    let regions = if let Some(boxes) = boxes {
+        if boxes.is_empty() || boxes.len() > 100 || boxes.iter().any(|b| {
+            b.left >= b.right || b.top >= b.bottom
+                || b.right > source.width() || b.bottom > source.height()
+        }) {
+            return Err(ExportError::InvalidBoxes);
+        }
+        boxes.iter().enumerate().map(|(i, b)| crate::domain::CropRegion {
+            index: i + 1,
+            x: b.left,
+            y: b.top,
+            width: b.right - b.left,
+            height: b.bottom - b.top,
+        }).collect::<Vec<_>>()
+    } else {
+        build_regions(source.width(), source.height(), &request.lines)
+            .map_err(|source| ExportError::Geometry { source })?
+    };
 
     let output_directory = request
         .output_directory

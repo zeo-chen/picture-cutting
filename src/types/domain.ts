@@ -1,3 +1,4 @@
+import type { Box } from "../lib/detect";
 export type TaskStatus =
   | "analyzing"
   | "ready"
@@ -13,6 +14,9 @@ export interface ImageTask {
   width: number;
   height: number;
   previewUrl?: string;
+  detected?: Box[];
+  boxes?: Box[];
+  active?: number;
   status: TaskStatus;
   error?: string;
 }

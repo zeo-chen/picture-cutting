@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 
+import { analyze, whole } from "../lib/detect";
 import { CutCanvas } from "../components/CutCanvas";
 import { SettingsPanel } from "../components/SettingsPanel";
 import { TaskList } from "../components/TaskList";
@@ -33,7 +34,12 @@ export function App() {
     let active = true;
     setTaskStatus(selectedTask.id, "analyzing");
     createPreview(selectedTask.path, 1600)
-      .then((preview) => {
+      .then(async (preview) => {
+        if (!active) return;
+        const { width, height, id } = selectedTask;
+        const boxes = await analyze(preview.dataUrl, width, height).catch(() => [whole(width, height)]);
+        if (!active) return;
+        useWorkbenchStore.getState().updateCrop(id, { detected: boxes, boxes, active: 0 });
         if (!active) return;
         setTaskPreview(selectedTask.id, preview.dataUrl);
         setTaskStatus(selectedTask.id, "ready");
@@ -81,7 +87,7 @@ export function App() {
         addTasks(goodTasks);
         goodTasks.forEach((task) => {
           if (!layouts[task.id]) {
-            setLines(task.id, { vertical: [0.5], horizontal: [0.5] });
+            setLines(task.id, { vertical: [], horizontal: [] });
           }
         });
       }
@@ -110,7 +116,7 @@ export function App() {
           if (selectedTask) moveLine(selectedTask.id, axis, lineId, position);
         }}
       />
-      <SettingsPanel
+      <SettingsPanel key={selectedTaskId}
         task={selectedTask}
         layout={selectedTask ? layouts[selectedTask.id] : undefined}
       />

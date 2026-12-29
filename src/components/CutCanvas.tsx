@@ -1,3 +1,4 @@
+import { BoxOverlay } from "./BoxEditor";
 import { useMemo, useRef, useState } from "react";
 
 import type { ImageTask, LayoutDraft } from "../types/domain";
@@ -58,7 +59,7 @@ export function CutCanvas({ task, layout, onMoveLine }: CutCanvasProps) {
             <h2>导入图片开始切割</h2>
             <p>图片仅在本机处理，不会上传到网络</p>
           </div>
-        ) : task.status === "analyzing" || !task.previewUrl ? (
+        ) : task.status === "analyzing" || (!task.previewUrl && task.status !== "failed") ? (
           <div className="canvas-empty"><span className="spinner" />正在生成清晰预览…</div>
         ) : task.status === "failed" && !task.previewUrl ? (
           <div className="canvas-empty canvas-empty--error">{task.error ?? "预览生成失败"}</div>
@@ -72,7 +73,7 @@ export function CutCanvas({ task, layout, onMoveLine }: CutCanvasProps) {
               onPointerCancel={() => setDragging(undefined)}
             >
               <img alt={`${task.name} 预览`} draggable={false} src={task.previewUrl} />
-              <svg className="cut-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {task.boxes ? <BoxOverlay task={task} /> : <svg className="cut-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
                 {regions.map((region) => (
                   <g key={region.index} className="region-label">
                     <circle cx={region.x * 100} cy={region.y * 100} r="2.7" vectorEffect="non-scaling-stroke" />
@@ -111,9 +112,9 @@ export function CutCanvas({ task, layout, onMoveLine }: CutCanvasProps) {
                     }}
                   />
                 ))}
-              </svg>
+              </svg>}
             </div>
-            <p>拖动青色切割线调整位置，编号为导出顺序</p>
+            <p>{task.boxes ? "点击选区，拖动金色边框微调 · 编号为导出顺序" : "拖动青色切割线调整位置，编号为导出顺序"}</p>
           </div>
         )}
       </div>

@@ -22,6 +22,7 @@ export interface ExportRequest {
   outputDirectory?: string;
   baseName?: string;
   lines: NormalizedLines;
+  boxes?: import("./detect").Box[];
 }
 
 export interface ExportedFile {
@@ -39,4 +40,4 @@ export const createPreview = (path: string, maxEdge = 1600) =>
   invoke<PreviewDto>("create_preview", { path, maxEdge });
 
 export const exportImage = (request: ExportRequest) =>
-  invoke<ExportedFile[]>("export_image", { request });
+  invoke<ExportedFile[]>("export_image", { request, boxes: request.boxes ?? null });

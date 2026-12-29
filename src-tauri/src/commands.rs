@@ -1,5 +1,5 @@
 use crate::domain::ImageInfo;
-use crate::export::{export_crops, ExportRequest, ExportedFile};
+use crate::export::{export_with_boxes, CropBox, ExportRequest, ExportedFile};
 use crate::image_probe::probe_image;
 use crate::preview::generate_preview;
 use base64::Engine;
@@ -60,9 +60,9 @@ pub async fn create_preview(path: PathBuf, max_edge: u32) -> Result<PreviewDto, 
 }
 
 #[tauri::command]
-pub async fn export_image(request: ExportRequest) -> Result<Vec<ExportedFile>, String> {
+pub async fn export_image(request: ExportRequest, boxes: Option<Vec<CropBox>>) -> Result<Vec<ExportedFile>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        export_crops(&request).map_err(|error| format!("导出失败：{error}"))
+        export_with_boxes(&request, boxes.as_deref()).map_err(|error| format!("导出失败：{error}"))
     })
     .await
     .map_err(|error| format!("导出任务失败：{error}"))?

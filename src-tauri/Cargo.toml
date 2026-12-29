@@ -1,6 +1,6 @@
 [package]
 name = "picture-cutting"
-version = "0.1.0"
+version = "1.0.0"
 description = "Local grid image cutter"
 authors = ["zeao"]
 edition = "2021"
