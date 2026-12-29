@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   universal:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,13 +37,13 @@ jobs:
           mkdir disk
           ditto "$app" "disk/智能切图.app"
           ln -s /Applications disk/Applications
-          hdiutil create -volname 智能切图 -srcfolder disk -format UDZO SmartCut-1.0.0-universal.dmg
-          hdiutil verify SmartCut-1.0.0-universal.dmg
-          shasum -a 256 SmartCut-1.0.0-universal.dmg
+          hdiutil create -volname 智能切图 -srcfolder disk -format UDZO SmartCut-1.1.0-universal.dmg
+          hdiutil verify SmartCut-1.1.0-universal.dmg
+          shasum -a 256 SmartCut-1.1.0-universal.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: SmartCut-macOS-Universal
-          path: SmartCut-1.0.0-universal.dmg
+          path: SmartCut-1.1.0-universal.dmg
           if-no-files-found: error
           compression-level: 0
           retention-days: 30

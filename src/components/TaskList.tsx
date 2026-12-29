@@ -4,8 +4,10 @@ interface TaskListProps {
   tasks: ImageTask[];
   selectedTaskId?: string;
   importing: boolean;
+  disabled: boolean;
   importError?: string;
   onImport: () => void;
+  children?: React.ReactNode;
   onSelect: (taskId: string) => void;
 }
 
@@ -21,26 +23,26 @@ const statusText = {
 export function TaskList({
   tasks,
   selectedTaskId,
-  importing,
+  importing, disabled,
   importError,
   onImport,
-  onSelect,
+  onSelect, children,
 }: TaskListProps) {
   return (
     <aside aria-label="图片任务" className="panel panel--left task-panel">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">本地处理</span>
-          <h1>宫格切图</h1>
+          <h1>智能切图</h1>
         </div>
         <span className="task-count">{tasks.length}</span>
       </div>
 
-      <button className="primary-button import-button" disabled={importing} onClick={onImport}>
+      <button className="primary-button import-button" disabled={disabled} onClick={onImport}>
         <span aria-hidden="true">＋</span>
         {importing ? "正在读取…" : "导入图片"}
       </button>
-      <p className="helper-text">支持 PNG、JPEG、WebP，可多选</p>
+      {children}
       {importError && <div className="notice notice--error">{importError}</div>}
 
       <div className="task-list">
@@ -48,13 +50,13 @@ export function TaskList({
           <div className="task-empty">
             <div className="empty-icon" aria-hidden="true">▧</div>
             <strong>还没有图片</strong>
-            <span>导入后即可设置切割线</span>
+            <span>拖入图片或文件夹即可开始</span>
           </div>
         ) : (
           tasks.map((task) => (
             <button
               className={`task-card ${task.id === selectedTaskId ? "is-selected" : ""}`}
-              key={task.id}
+              key={task.id} title={task.path}
               onClick={() => onSelect(task.id)}
             >
               <span className="task-card__icon" aria-hidden="true">IMG</span>

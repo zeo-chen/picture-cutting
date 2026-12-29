@@ -40,6 +40,7 @@ export function SettingsPanel({ task, layout }: SettingsPanelProps) {
   const regionCount = task?.boxes?.length ?? gridCount;
   const applyTemplate = (lines: NormalizedLines) => {
     if (!task) return;
+    setTaskStatus(task.id, "ready");
     updateCrop(task.id, { boxes: undefined, active: 0 });
     setLines(task.id, lines);
     setExported(undefined);
@@ -186,7 +187,7 @@ export function SettingsPanel({ task, layout }: SettingsPanelProps) {
           {task?.status === "exporting" ? "正在导出…" : `导出 ${regionCount} 张切图`}
         </button>
         {exportError && <div className="notice notice--error">{exportError}</div>}
-        {exported && (
+        {exported && task?.status === "success" && (
           <div className="notice notice--success">
             <strong>已成功导出 {exported.length} 张</strong>
             <span title={exported[0]?.path}>{exported[0]?.path}</span>

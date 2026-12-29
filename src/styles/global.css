@@ -664,3 +664,14 @@ button:disabled {
   .template-grid button { padding: 6px 9px; }
   .settings-panel .panel-heading { margin-bottom: 10px; }
 }
+
+.batch-tools { display: grid; gap: 8px; margin: 8px 0 16px; color: #475569; font-size: 12px; }
+.batch-tools button { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; cursor: pointer; }
+.batch-tools button:not(.primary-button) { background: white; color: #155e75; }
+.batch-tools button:hover:enabled { border-color: #0891b2; }
+.batch-tools .primary-button, .import-button { background: #0e7490; }
+.batch-tools label { display: flex; gap: 5px; align-items: center; }
+.batch-tools span { line-height: 1.5; }
+.drop-hint { position: fixed; inset: 14px; pointer-events: none; z-index: 10; display: grid;
+  place-items: center; background: #ecfefff0; border: 2px dashed #0e7490; border-radius: 16px;
+  font-size: 20px; color: #155e75; font-weight: 600; }

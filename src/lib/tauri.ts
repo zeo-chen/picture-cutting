@@ -41,3 +41,6 @@ export const createPreview = (path: string, maxEdge = 1600) =>
 
 export const exportImage = (request: ExportRequest) =>
   invoke<ExportedFile[]>("export_image", { request, boxes: request.boxes ?? null });
+
+export const scanImages = (paths: string[], recursive: boolean) =>
+  invoke<{ images: ImageInfo[]; errors: string[] }>("scan_images", { paths, recursive });

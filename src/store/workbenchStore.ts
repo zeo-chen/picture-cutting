@@ -283,7 +283,9 @@ export const useWorkbenchStore = create<WorkbenchState>((set) => ({
     })),
 
   updateCrop: (id, changes) => set(state => ({
-    tasks: state.tasks.map(task => task.id === id ? { ...task, ...changes } : task),
+    tasks: state.tasks.map(task => task.id === id ? { ...task, ...changes,
+        status: "boxes" in changes && task.status === "success" ? "ready" : task.status,
+      } : task),
   })),
 
   reset: () => set(createInitialState()),
