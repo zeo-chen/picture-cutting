@@ -18,6 +18,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
+          cache-on-failure: true
       - run: npm ci && npm run test:run
       - run: npm run tauri build -- --target universal-apple-darwin --bundles app
       - name: Verify both architectures and build disk image
@@ -26,7 +27,7 @@ jobs:
           app="src-tauri/target/universal-apple-darwin/release/bundle/macos/智能切图.app"
           exe="$app/Contents/MacOS/picture-cutting"
           lipo -archs "$exe"
-          lipo -verify_arch arm64 x86_64 "$exe"
+          lipo "$exe" -verify_arch arm64 x86_64
           codesign --force --sign - "$app"
           codesign --verify --deep --strict --verbose=2 "$app"
           "$exe" &
