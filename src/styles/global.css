@@ -643,3 +643,35 @@ button:disabled {
     padding-inline: 14px;
   }
 }
+
+.crop-controls { border: 0; margin: 0; padding: 0; min-width: 0; }
+.crop-actions { display: flex; gap: 6px; }
+.crop-actions button, .crop-editor select, .crop-editor input {
+  background: white; color: #16445b; font: inherit; font-size: 12px;
+  padding: 8px 5px; border-radius: 7px; border: 1px solid #cbd5e1;
+}
+.crop-actions button { flex: 1; cursor: pointer; }
+.crop-actions button:hover:enabled { background: #e0f7ff; border-color: #0891b2; }
+.crop-info, .crop-editor { font-size: 12px; color: #475569; }
+.crop-info { margin: 9px 0 0; }
+.crop-editor label { display: flex; align-items: center; gap: 6px; }
+.crop-editor input { width: 100%; min-width: 0; }
+.crop-editor .template-grid { margin: 10px 0; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.crop-editor select:focus-visible { outline: 2px solid #007391; }
+.image-stage-shell > p { color: #aab9cc; }
+@media (max-height: 850px) {
+  .settings-section { padding: 10px 0; }
+  .template-grid button { padding: 6px 9px; }
+  .settings-panel .panel-heading { margin-bottom: 10px; }
+}
+
+.batch-tools { display: grid; gap: 8px; margin: 8px 0 16px; color: #475569; font-size: 12px; }
+.batch-tools button { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; cursor: pointer; }
+.batch-tools button:not(.primary-button) { background: white; color: #155e75; }
+.batch-tools button:hover:enabled { border-color: #0891b2; }
+.batch-tools .primary-button, .import-button { background: #0e7490; }
+.batch-tools label { display: flex; gap: 5px; align-items: center; }
+.batch-tools span { line-height: 1.5; }
+.drop-hint { position: fixed; inset: 14px; pointer-events: none; z-index: 10; display: grid;
+  place-items: center; background: #ecfefff0; border: 2px dashed #0e7490; border-radius: 16px;
+  font-size: 20px; color: #155e75; font-weight: 600; }

@@ -30,6 +30,7 @@ export interface WorkbenchState {
   toggleLineLock: (taskId: string, axis: LineAxis, lineId: string) => void;
   setTaskStatus: (taskId: string, status: TaskStatus, error?: string) => void;
   setTaskPreview: (taskId: string, previewUrl?: string) => void;
+  updateCrop: (id: string, changes: Partial<Pick<ImageTask, "boxes" | "active" | "detected">>) => void;
   reset: () => void;
 }
 
@@ -280,6 +281,12 @@ export const useWorkbenchStore = create<WorkbenchState>((set) => ({
         task.id === taskId ? { ...task, previewUrl } : task,
       ),
     })),
+
+  updateCrop: (id, changes) => set(state => ({
+    tasks: state.tasks.map(task => task.id === id ? { ...task, ...changes,
+        status: "boxes" in changes && task.status === "success" ? "ready" : task.status,
+      } : task),
+  })),
 
   reset: () => set(createInitialState()),
 }));

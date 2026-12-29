@@ -1,5 +1,5 @@
 use crate::domain::ImageInfo;
-use crate::export::{export_crops, ExportRequest, ExportedFile};
+use crate::export::{export_with_boxes, CropBox, ExportRequest, ExportedFile};
 use crate::image_probe::probe_image;
 use crate::preview::generate_preview;
 use base64::Engine;
@@ -60,10 +60,60 @@ pub async fn create_preview(path: PathBuf, max_edge: u32) -> Result<PreviewDto, 
 }
 
 #[tauri::command]
-pub async fn export_image(request: ExportRequest) -> Result<Vec<ExportedFile>, String> {
+pub async fn export_image(request: ExportRequest, boxes: Option<Vec<CropBox>>) -> Result<Vec<ExportedFile>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        export_crops(&request).map_err(|error| format!("导出失败：{error}"))
+        export_with_boxes(&request, boxes.as_deref()).map_err(|error| format!("导出失败：{error}"))
     })
     .await
     .map_err(|error| format!("导出任务失败：{error}"))?
+}
+
+#[derive(Serialize)]
+pub struct ScanResult {
+    images: Vec<ImageInfo>,
+    errors: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn scan_images(paths: Vec<PathBuf>, recursive: bool) -> Result<ScanResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut result = ScanResult { images: vec![], errors: vec![] };
+        let mut pending = paths;
+        let mut seen = std::collections::HashSet::new();
+        while let Some(path) = pending.pop() {
+            if path.is_symlink() || !seen.insert(path.clone()) {
+                continue;
+            }
+            if path.is_dir() {
+                if path.file_name().is_some_and(|s| s.to_string_lossy().ends_with("_切图")) {
+                    continue;
+                }
+                match std::fs::read_dir(&path) {
+                    Ok(entries) => {
+                        for entry in entries {
+                            let entry = match entry {
+                                Ok(e) => e,
+                                Err(e) => { result.errors.push(e.to_string()); continue; }
+                            };
+                            let child = entry.path();
+                            if !entry.file_name().to_string_lossy().starts_with('.')
+                                && (recursive || !child.is_dir()) {
+                                pending.push(child);
+                            }
+                        }
+                    }
+                    Err(e) => result.errors.push(format!("{}: {e}", path.display())),
+                }
+            } else if path.is_file() && path.extension().is_some_and(|ext| {
+                matches!(ext.to_string_lossy().to_ascii_lowercase().as_str(), "jpg"|"jpeg"|"png"|"webp")
+            }) {
+                match probe_image(&path) {
+                    Ok(info) => result.images.push(info),
+                    Err(e) => result.errors.push(format!("{}: {e}", path.display())),
+                }
+            }
+        }
+        result.images.sort_by(|a,b| a.path.cmp(&b.path));
+        result
+    }).await.map_err(|e| e.to_string())
 }

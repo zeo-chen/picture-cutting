@@ -191,3 +191,23 @@ fn preserves_source_color_type_samples_for_grayscale_png() {
     }
     assert_eq!(bytes, source.into_raw());
 }
+
+#[test]
+fn independent_crops_skip_gutters_and_reject_bad_edges() {
+    use picture_cutting_lib::export::{export_with_boxes, CropBox};
+    let dir = tempfile::tempdir().unwrap();
+    let src = common::patterned_png(dir.path());
+    let req = request(&src, vertical_split());
+    let mut boxes = [
+        CropBox { left: 0, top: 0, right: 2, bottom: 3 },
+        CropBox { left: 3, top: 0, right: 5, bottom: 1 },
+        CropBox { left: 3, top: 2, right: 5, bottom: 3 },
+    ];
+    let files = export_with_boxes(&req, Some(&boxes)).unwrap();
+    assert_eq!(files.len(), 3);
+    assert_eq!((files[0].width, files[0].height), (2, 3));
+    let original = image::open(&src).unwrap();
+    assert_eq!(image::open(&files[2].path).unwrap().get_pixel(0, 0), original.get_pixel(3, 2));
+    boxes[2].right = 6;
+    assert!(matches!(export_with_boxes(&req, Some(&boxes)), Err(ExportError::InvalidBoxes)));
+}
